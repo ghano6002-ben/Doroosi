@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>دروسي</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1b8a3e">
+<link rel="icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Tahoma,sans-serif}
+body{background:#f4f7f9;color:#1c2434;padding-bottom:80px}
+.header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:#fff;border-bottom:1px solid #eef1f5;position:sticky;top:0;z-index:10}
+.book-icon{width:42px;height:42px;background:#159d6c;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px}
+.app-title{font-size:22px;font-weight:800}
+.pill{padding:5px 10px;border-radius:20px;font-size:13px;font-weight:700}
+.pill-check{background:#e8f8f1;color:#128765;border:1px solid #c9eedf}
+.pill-star{background:#fff9e6;color:#d48806;border:1px solid #ffe7a3}
+.container{max-width:500px;margin:0 auto;padding:12px 16px}
+.row{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px;padding-bottom:2px}
+.chip{white-space:nowrap;padding:9px 16px;border-radius:20px;border:1px solid #dce3ea;background:#fff;font-weight:700;cursor:pointer}
+.chip.active{background:#159d6c;color:#fff;border-color:#159d6c}
+.chip.dark.active{background:#141c2c;border-color:#141c2c}
+.stage-tabs .chip{flex:1;border-radius:14px}
+.search-input{width:100%;padding:12px;border-radius:14px;border:1px solid #dce3ea;margin-bottom:12px}
+.hero-card{background:linear-gradient(135deg,#0e7982,#159d6c);border-radius:22px;padding:20px;color:#fff;margin-bottom:20px}
+.hero-badge{display:inline-block;background:rgba(255,255,255,.2);padding:5px 12px;border-radius:20px;font-size:13px;font-weight:700;margin-bottom:10px}
+.hero-title{font-size:24px;font-weight:800;margin-bottom:8px}
+.hero-desc{font-size:15px;line-height:1.5;margin-bottom:18px}
+.progress-box{background:rgba(255,255,255,.16);border-radius:14px;padding:14px}
+.progress-header{display:flex;justify-content:space-between;font-size:14px;font-weight:700;margin-bottom:10px}
+.progress-bar-bg{height:8px;background:rgba(255,255,255,.25);border-radius:10px;overflow:hidden}
+.progress-bar-fill{height:100%;width:0%;background:#fff;border-radius:10px;transition:width .3s}
+.section-title{font-size:17px;font-weight:800;margin-bottom:12px}
+.lesson-card{background:#fff;border-radius:16px;padding:16px;border:1px solid #e6ecf2;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;cursor:pointer}
+.lesson-info h4{font-size:16px;font-weight:800;margin-bottom:4px}
+.lesson-info p{font-size:13px;color:#6c7a89}
+.tag{display:inline-block;font-size:11px;background:#eef6f2;color:#128765;border-radius:10px;padding:2px 8px;margin-bottom:6px;font-weight:700}
+.lesson-status{width:36px;height:36px;border-radius:50%;background:#f0f4f8;display:flex;align-items:center;justify-content:center;color:#159d6c;font-weight:bold;flex-shrink:0}
+.empty{text-align:center;color:#6c7a89;padding:20px}
+.modal-overlay{position:fixed;inset:0;background:rgba(10,20,30,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:500}
+.modal-overlay.open{display:flex}
+.modal{background:#fff;width:100%;max-width:450px;max-height:92vh;overflow-y:auto;border-radius:22px;padding:20px}
+.modal-header{display:flex;justify-content:space-between;margin-bottom:14px;font-weight:800}
+.close-btn{background:#f0f4f8;border:none;width:32px;height:32px;border-radius:50%;cursor:pointer}
+.lesson-content{font-size:16px;line-height:1.8;background:#f7fafc;padding:14px;border-radius:14px;margin-bottom:16px}
+.q-count{font-size:13px;color:#6c7a89;margin-bottom:6px}
+.quiz-question{font-size:16px;font-weight:700;margin-bottom:10px}
+.options{display:flex;flex-direction:column;gap:8px}
+.option-btn{padding:12px;border-radius:12px;border:1px solid #dce3ea;background:#fff;font-weight:700;text-align:right;cursor:pointer;font-size:15px}
+.option-btn.correct{background:#e8f8f1;border-color:#159d6c;color:#0f7a55}
+.option-btn.wrong{background:#fff1f0;border-color:#e74c3c;color:#c0392b}
+.feedback{margin-top:12px;font-weight:700;text-align:center;min-height:22px}
+.complete-btn{width:100%;margin-top:14px;padding:13px;border-radius:14px;border:none;background:#159d6c;color:#fff;font-weight:800;display:none;cursor:pointer;font-size:15px}
+.listen-btn{width:100%;margin:-4px 0 14px;padding:11px;border-radius:12px;border:1px solid #c9eedf;background:#e8f8f1;color:#128765;font-weight:800;font-size:15px;cursor:pointer}
+.say{cursor:pointer;border-bottom:2px dotted #159d6c}
+/* ===== طبقة الأطفال ===== */
+:root{--o:#ff8a3d;--p:#7c5cff;--k:#ff5c8a;--y:#ffc933;--b:#2d9cff;--g:#159d6c}
+body{background:linear-gradient(#e6f5ff,#fff7ec 45%,#fff);min-height:100vh}
+.container,.header{position:relative;z-index:1}
+.header{background:rgba(255,255,255,.92)}
+.book-icon{animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px) rotate(-6deg)}}
+.chip,.lesson-card,.option-btn,.complete-btn,.listen-btn{transition:transform .12s}
+.chip:active,.lesson-card:active,.option-btn:active,.complete-btn:active,.listen-btn:active{transform:scale(.95)}
+.chip.active{background:var(--o);border-color:var(--o)}
+.chip.dark.active{background:var(--p);border-color:var(--p)}
+.hero-card{background:linear-gradient(135deg,var(--p),var(--b));box-shadow:0 8px 0 rgba(0,0,0,.08)}
+.progress-bar-fill{background:linear-gradient(90deg,var(--y),#fff);transition:width .8s cubic-bezier(.3,1.6,.5,1)}
+.lesson-card{--c:var(--g);border:none;border-inline-start:8px solid var(--c);box-shadow:0 4px 0 rgba(0,0,0,.06)}
+.lesson-card:nth-child(5n+2){--c:var(--o)}.lesson-card:nth-child(5n+3){--c:var(--p)}.lesson-card:nth-child(5n+4){--c:var(--k)}.lesson-card:nth-child(5n+5){--c:var(--b)}
+.lesson-status{width:46px;height:46px;font-size:20px;background:var(--c);color:#fff}
+.lesson-card.next .lesson-status{animation:pulse 1.2s infinite}
+@keyframes pulse{50%{transform:scale(1.18)}}
+.modal{animation:pop .35s cubic-bezier(.3,1.6,.5,1);border:5px solid var(--y)}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.pics{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:12px}
+.pic{background:#fff8e1;border:3px solid var(--y);border-radius:20px;padding:8px 14px;text-align:center;cursor:pointer;animation:float 2.6s ease-in-out infinite;animation-delay:var(--d)}
+.pic span{display:block;font-size:56px;line-height:1.1}
+.pic small{font-weight:800;font-size:15px}
+.pic.hit{animation:jump .5s}
+@keyframes float{50%{transform:translateY(-8px)}}
+@keyframes jump{30%{transform:scale(1.3) rotate(-8deg)}60%{transform:scale(.9) rotate(6deg)}}
+.lesson-content img{max-width:100%;border-radius:14px}
+.quiz-question{font-size:19px}
+.option-btn{font-size:19px;border-width:3px;text-align:center;border-radius:16px;box-shadow:0 4px 0 rgba(0,0,0,.08)}
+.option-btn:nth-child(1){border-color:var(--o)}.option-btn:nth-child(2){border-color:var(--p)}.option-btn:nth-child(3){border-color:var(--b)}
+.option-btn.wrong{animation:shake .4s}
+.option-btn.correct{animation:jump .5s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.feedback{font-size:18px}
+#mascot{position:fixed;bottom:14px;left:14px;z-index:400;font-size:46px;cursor:pointer;animation:bob 3s ease-in-out infinite;user-select:none}
+#bubble{position:absolute;bottom:100%;left:0;background:#fff;border:3px solid var(--y);border-radius:16px;padding:6px 12px;font-size:14px;font-weight:800;white-space:nowrap;display:none;box-shadow:0 3px 0 rgba(0,0,0,.08)}
+#bubble.show{display:block;animation:pop .3s}
+#deco{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+#deco i{position:absolute;top:0;font-style:normal;font-size:28px;opacity:.35;animation:drift 16s linear infinite}
+@keyframes drift{from{transform:translateY(105vh) rotate(0)}to{transform:translateY(-15vh) rotate(360deg)}}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:900}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="header">
+  <div style="display:flex;align-items:center;gap:10px"><div class="book-icon">📘</div><div class="app-title">دروسي</div></div>
+  <div style="display:flex;gap:8px">
+    <div class="pill pill-check" id="checkPill">0/0 ✅</div>
+    <div class="pill pill-star" id="starPill">0 ⭐</div>
+  </div>
+</header>
+<main class="container">
+  <div class="row stage-tabs" id="stageTabs"></div>
+  <input type="text" class="search-input" id="searchBox" placeholder="ابحث عن درس...">
+  <div class="row" id="gradeTabs"></div>
+  <section class="hero-card">
+    <div class="hero-badge" id="heroBadge"></div>
+    <h2 class="hero-title" id="heroTitle"></h2>
+    <p class="hero-desc" id="heroDesc"></p>
+    <div class="progress-box">
+      <div class="progress-header"><span>تقدّمك</span><span id="progressText"></span></div>
+      <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressFill"></div></div>
+    </div>
+  </section>
+  <div class="row" id="subjectTabs"></div>
+  <h3 class="section-title">📖 الدروس</h3>
+  <div id="lessonsGrid"></div>
+</main>
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-header"><div id="modalTitle"></div><button class="close-btn" onclick="closeModal()">✕</button></div>
+    <div class="lesson-content" id="modalContent"></div>
+    <button class="listen-btn" id="listenBtn" onclick="listen()">🔊 استمع</button>
+    <div class="q-count" id="qCount"></div>
+    <div class="quiz-question" id="quizQuestion"></div>
+    <div class="options" id="quizOptions"></div>
+    <div class="feedback" id="quizFeedback"></div>
+    <button class="complete-btn" id="completeBtn" onclick="finishLesson()">إنهاء الدرس ⭐</button>
+  </div>
+</div>
+<script>
+/* ===== المواد ===== */
+const SUBJECTS={
+  ar:{name:"اللغة العربية",icon:"📝"},
+  math:{name:"الرياضيات",icon:"➗"},
+  islam:{name:"التربية الإسلامية",icon:"🕌"},
+  sci:{name:"التربية العلمية",icon:"🔬"},
+  civic:{name:"التربية المدنية",icon:"🤝"},
+  fr:{name:"الفرنسية",icon:"🇫🇷"},
+  en:{name:"الإنجليزية",icon:"🇬🇧"}
+};
+const L=(id,subject,title,desc,content,quiz)=>({id,subject,title,desc,content,quiz});
+
+/* ===== مولّد دروس الحروف ===== */
+const LETTERS=[
+ ["د","الدال","دار","ولد"],["ت","التاء","تمر","بيت"],["ن","النون","نور","لبن"],
+ ["ه","الهاء","هلال","وجه"],["ي","الياء","يد","بيت"],["و","الواو","ولد","نور"],
+ ["س","السين","سمك","شمس"],["ع","العين","عين","سمع"],["ك","الكاف","كتاب","سمك"],
+ ["ف","الفاء","فيل","صيف"],["ق","القاف","قمر","ورق"],["ح","الحاء","حليب","تفاح"],
+ ["ج","الجيم","جمل","تاج"],["خ","الخاء","خبز","أخ"],["ش","الشين","شمس","عش"],
+ ["ص","الصاد","صقر","قفص"],["ز","الزاي","زهرة","خبز"],["ط","الطاء","طفل","قط"],
+ ["ض","الضاد","ضفدع","بيض"],["ذ","الذال","ذهب","أستاذ"],["ث","الثاء","ثوب","ثعلب"],
+ ["غ","الغين","غيم","فراغ"],["ظ","الظاء","ظل","نظارة"]
+];
+const mix=(c,p)=>{const o=["باب","ماء"];o.splice(p,0,c);return o};
+const letterLessons=LETTERS.map(([ch,name,w1,w2],i)=>{
+ const p=i%3,q=(i+1)%3;
+ return L("p1_ar_l"+(i+1),"ar","حرف "+name+" ("+ch+")","نتعرف على حرف جديد",
+  `الحرف: <b style="font-size:32px">${ch}</b><br>نسمعه في كلمة <b>${w1}</b> وكلمة <b>${w2}</b>.<br>نقرأه مع الحركات: <b>${ch}َ - ${ch}ُ - ${ch}ِ</b>`,
+  [{q:`أي كلمة فيها حرف ${name} (${ch})؟`,options:mix(w1,p),correct:p},
+   {q:`أي كلمة فيها حرف ${name} (${ch}) أيضًا؟`,options:mix(w2,q),correct:q}]);
+});
+
+/* ===== السنة الأولى: العربية ===== */
+const ar1=[
+L("p1_ar_1","ar","الحروف: أ، ب، ت","التعرف على الحروف الأولى","الحروف: <b>أ - ب - ت</b><br>أ في كلمة <b>أرنب</b>، ب في كلمة <b>باب</b>، ت في كلمة <b>تفاحة</b>.",[
+ {q:"بأي حرف تبدأ كلمة (باب)؟",options:["أ","ب","ت"],correct:1},
+ {q:"بأي حرف تبدأ كلمة (تفاحة)؟",options:["ت","ب","أ"],correct:0}]),
+L("p1_ar_2","ar","حرف الميم (م)","عائلتي: أمي","الميم حرف نسمعه في كلمة <b>أمّي</b> وكلمة <b>ماء</b>.<br>مع الفتحة: <b>مَ</b> &nbsp; مع الضمة: <b>مُ</b> &nbsp; مع الكسرة: <b>مِ</b>",[
+ {q:"أي كلمة فيها حرف الميم؟",options:["باب","أمّي","دار"],correct:1},
+ {q:"كيف نقرأ (مُ)؟",options:["مَ","مُ","مِ"],correct:1},
+ {q:"بأي حرف تبدأ كلمة (ماء)؟",options:["م","ب","ر"],correct:0}]),
+L("p1_ar_3","ar","حرف الباء (ب)","عائلتي: أبي","الباء حرف نسمعه في كلمة <b>أبي</b> وكلمة <b>باب</b>.<br>نقرأ: <b>بَ - بُ - بِ</b>",[
+ {q:"أي كلمة فيها حرف الباء؟",options:["أبي","أمّي","نور"],correct:0},
+ {q:"أكمل: (___اب) لتصبح الكلمة (باب)",options:["ب","م","ر"],correct:0}]),
+L("p1_ar_4","ar","المقاطع الصوتية","نقطّع الكلمة","نقطّع الكلمة عند النطق ببطء ونصفّق لكل مقطع.<br><b>أُمّ</b> = أُ + مْ &nbsp;&nbsp; <b>بابا</b> = با + با",[
+ {q:"كم مقطعًا في كلمة (بابا)؟",options:["1","2","3"],correct:1},
+ {q:"كم مقطعًا في كلمة (باب)؟",options:["1","2","3"],correct:0}]),
+L("p1_ar_5","ar","حرف الراء (ر)","مدرستي","الراء حرف نسمعه في كلمة <b>رَسْم</b> وكلمة <b>مدرسة</b>.<br>نقرأ: <b>رَ - رُ - رِ</b>",[
+ {q:"أي كلمة فيها حرف الراء؟",options:["باب","رسم","ماء"],correct:1},
+ {q:"كيف نقرأ (رِ)؟",options:["رَ","رُ","رِ"],correct:2}]),
+L("p1_ar_6","ar","حرف اللام (ل)","حيّنا","اللام حرف نسمعه في كلمة <b>ليل</b> وكلمة <b>جمل</b>.<br>نقرأ: <b>لَ - لُ - لِ</b>",[
+ {q:"بأي حرف تبدأ كلمة (ليل)؟",options:["ل","ر","م"],correct:0}]),
+...letterLessons
+];
+
+/* ===== السنة الأولى: الرياضيات ===== */
+const math1=[
+L("p1_math_1","math","الأعداد من 1 إلى 5","العدّ البسيط","الأعداد: <b>1 - 2 - 3 - 4 - 5</b>",[
+ {q:"ما العدد الذي يأتي بعد 3؟",options:["2","4","5"],correct:1},
+ {q:"2 + 1 = ؟",options:["2","3","4"],correct:1}]),
+L("p1_math_2","math","الجمع إلى 10","جمع عددين صغيرين","عندما نجمع نضيف الأعداد معًا: <b>3 + 2 = 5</b>",[
+ {q:"4 + 3 = ؟",options:["6","7","8"],correct:1},
+ {q:"5 + 5 = ؟",options:["10","9","11"],correct:0}]),
+L("p1_math_3","math","الأعداد من 0 إلى 9","نعدّ ونكتب","نعدّ الأشياء ونكتب العدد: <b>0 1 2 3 4 5 6 7 8 9</b><br>الصفر (0) يعني: لا يوجد شيء.",[
+ {q:"ما العدد الذي يأتي قبل 5؟",options:["4","6","3"],correct:0},
+ {q:"عندنا 3 أقلام وأخذنا كلها. كم بقي؟",options:["0","1","3"],correct:0},
+ {q:"أي عدد هو الأكبر؟",options:["7","9","8"],correct:1}]),
+L("p1_math_4","math","الأعداد من 10 إلى 20","العشرة وما بعدها","10 هو <b>عشرة</b>. بعده: 11، 12، 13 … حتى 20.<br>مثال: 14 = 10 + 4",[
+ {q:"14 = 10 + ؟",options:["3","4","5"],correct:1},
+ {q:"ما العدد الذي يأتي بعد 15؟",options:["14","16","17"],correct:1}]),
+L("p1_math_5","math","الجمع","نضم ونجمع","نجمع لنعرف كم صار عندنا.<br><b>3 + 4 = 7</b> &nbsp;&nbsp; <b>5 + 2 = 7</b>",[
+ {q:"6 + 2 = ؟",options:["7","8","9"],correct:1},
+ {q:"عند سلمى 4 كراريس واشترت 3. كم صار عندها؟",options:["6","7","8"],correct:1},
+ {q:"5 + 0 = ؟",options:["0","5","6"],correct:1}]),
+L("p1_math_6","math","الطرح","ننقص ونأخذ","نطرح لنعرف كم بقي.<br><b>8 − 3 = 5</b>",[
+ {q:"9 − 4 = ؟",options:["4","5","6"],correct:1},
+ {q:"كان عند أمين 7 كريات وأعطى صديقه 2. كم بقي؟",options:["4","5","6"],correct:1}]),
+L("p1_math_7","math","الأشكال الهندسية","مربع ومثلث ودائرة","<b>الدائرة</b>: مستديرة بلا زوايا.<br><b>المربع</b>: له 4 أضلاع متساوية.<br><b>المثلث</b>: له 3 أضلاع.",[
+ {q:"كم ضلعًا للمثلث؟",options:["3","4","5"],correct:0},
+ {q:"أي شكل ليس له زوايا؟",options:["المربع","المثلث","الدائرة"],correct:2}]),
+L("p1_math_8","math","التموقع في الفضاء","فوق، تحت، يمين، يسار","نصف مكان الأشياء: <b>فوق</b>، <b>تحت</b>، <b>يمين</b>، <b>يسار</b>، <b>أمام</b>، <b>خلف</b>.",[
+ {q:"الطائر في السماء، هو ... الشجرة.",options:["فوق","تحت","خلف"],correct:0}]),
+L("p1_math_9","math","الأعداد من 20 إلى 50","العشرات","العشرات: <b>20 عشرون</b>، <b>30 ثلاثون</b>، <b>40 أربعون</b>، <b>50 خمسون</b>.<br>مثال: 20 ثم 21 ثم 22 …",[
+ {q:"ما العدد الذي يأتي بعد 29؟",options:["28","30","31"],correct:1},
+ {q:"أي عدد هو (أربعون)؟",options:["14","40","04"],correct:1},
+ {q:"ما العدد الذي يأتي قبل 50؟",options:["49","51","60"],correct:0}]),
+L("p1_math_10","math","الأعداد من 51 إلى 100","حتى المئة","<b>60 ستون</b>، <b>70 سبعون</b>، <b>80 ثمانون</b>، <b>90 تسعون</b>، <b>100 مئة</b>.",[
+ {q:"ما العدد الذي يأتي بعد 99؟",options:["90","100","101"],correct:1},
+ {q:"أي عدد هو (سبعون)؟",options:["17","70","7"],correct:1},
+ {q:"ما العدد الذي يأتي قبل 80؟",options:["79","81","70"],correct:0}]),
+L("p1_math_11","math","العشرات والآحاد","تفكيك العدد","العدد <b>47</b> = 4 عشرات و7 آحاد = <b>40 + 7</b>.",[
+ {q:"كم عشرة في العدد 36؟",options:["3","6","9"],correct:0},
+ {q:"52 = ؟",options:["50 + 2","20 + 5","5 + 2"],correct:0},
+ {q:"5 عشرات و8 آحاد = ؟",options:["85","58","13"],correct:1}]),
+L("p1_math_12","math","المقارنة","أكبر، أصغر، يساوي","نقارن العشرات أولًا ثم الآحاد.<br><b>54 &gt; 45</b> &nbsp; <b>38 &lt; 83</b> &nbsp; <b>60 = 60</b>",[
+ {q:"أيهما أكبر: 45 أم 54؟",options:["45","54","متساويان"],correct:1},
+ {q:"أيهما أصغر: 38 أم 83؟",options:["83","38","متساويان"],correct:1},
+ {q:"60 ___ 60",options:["<",">","="],correct:2}]),
+L("p1_math_13","math","ترتيب الأعداد","من الأصغر إلى الأكبر","الترتيب التصاعدي: نبدأ بالأصغر ثم الأكبر.<br>مثال: <b>12، 21، 30</b>",[
+ {q:"أي عدد هو الأصغر: 25 أم 52 أم 15؟",options:["25","52","15"],correct:2},
+ {q:"رتّب تصاعديًا: 30، 12، 21",options:["12، 21، 30","30، 21، 12","21، 12، 30"],correct:0},
+ {q:"أي عدد بين 49 و51؟",options:["48","50","52"],correct:1}]),
+L("p1_math_14","math","جمع العشرات","20 + 30","نجمع العشرات كما نجمع الآحاد: <b>2 عشرات + 3 عشرات = 5 عشرات</b><br><b>20 + 30 = 50</b>",[
+ {q:"30 + 20 = ؟",options:["40","50","60"],correct:1},
+ {q:"40 + 40 = ؟",options:["70","80","90"],correct:1},
+ {q:"50 + 50 = ؟",options:["100","60","10"],correct:0}]),
+L("p1_math_15","math","جمع عدد وآحاد","32 + 5","نضيف الآحاد فقط: <b>32 + 5 = 37</b>",[
+ {q:"40 + 6 = ؟",options:["46","64","10"],correct:0},
+ {q:"23 + 4 = ؟",options:["26","27","28"],correct:1},
+ {q:"51 + 8 = ؟",options:["58","59","60"],correct:1}]),
+L("p1_math_16","math","طرح العشرات","50 − 20","نطرح العشرات: <b>5 عشرات − 2 عشرتان = 3 عشرات</b><br><b>50 − 20 = 30</b>",[
+ {q:"90 − 40 = ؟",options:["40","50","60"],correct:1},
+ {q:"100 − 10 = ؟",options:["90","80","110"],correct:0},
+ {q:"70 − 30 = ؟",options:["30","40","50"],correct:1}]),
+L("p1_math_17","math","طرح الآحاد","38 − 5","نطرح الآحاد فقط: <b>38 − 5 = 33</b>",[
+ {q:"47 − 6 = ؟",options:["41","42","40"],correct:0},
+ {q:"29 − 9 = ؟",options:["19","20","21"],correct:1}]),
+L("p1_math_18","math","مسائل بسيطة","نقرأ ونحل","نقرأ المسألة ونقرر: هل نجمع أم نطرح؟",[
+ {q:"عند ليلى 25 قلمًا وأعطتها أمها 10. كم صار عندها؟",options:["15","35","45"],correct:1},
+ {q:"في السلة 50 كرة، وضاعت 20. كم بقي؟",options:["30","70","20"],correct:0},
+ {q:"اشترى أحمد 30 حلوى وأخوه 40. كم حلوى اشتريا معًا؟",options:["10","60","70"],correct:2}])
+];
+
+/* ===== السنة الأولى: الإسلامية ===== */
+const islam1=[
+L("p1_islam_1","islam","البسملة","نبدأ أعمالنا باسم الله","نقول عند البدء بالأكل والدراسة: <b>بسم الله</b>.",[
+ {q:"ماذا نقول قبل الأكل؟",options:["الحمد لله فقط","بسم الله","لا شيء"],correct:1}]),
+L("p1_islam_2","islam","البسملة والحمدلة","نبدأ بذكر الله ونشكره","<b>البسملة</b>: نقول «بسم الله» عندما نبدأ الأكل أو الدراسة أو الوضوء.<br><b>الحمدلة</b>: نقول «الحمد لله» عندما ننتهي من الأكل أو نشعر بنعمة.",[
+ {q:"ماذا نقول عندما نبدأ الأكل؟",options:["الحمد لله","بسم الله","سبحان الله"],correct:1},
+ {q:"ماذا نقول عندما ننتهي من الأكل؟",options:["بسم الله","الحمد لله","لا نقول شيئًا"],correct:1}]),
+L("p1_islam_3","islam","أركان الإسلام","خمسة أركان","أركان الإسلام خمسة: <b>الشهادتان، الصلاة، الزكاة، صوم رمضان، الحج</b> لمن استطاع.",[
+ {q:"كم عدد أركان الإسلام؟",options:["3","5","7"],correct:1},
+ {q:"أي مما يلي من أركان الإسلام؟",options:["الصلاة","اللعب","النوم"],correct:0},
+ {q:"في أي شهر نصوم؟",options:["رمضان","شعبان","محرّم"],correct:0}]),
+L("p1_islam_4","islam","سورتا الفاتحة والإخلاص","نحفظ ونتعلم","<b>سورة الفاتحة</b> عدد آياتها 7، ونقرؤها في كل ركعة من الصلاة.<br><b>سورة الإخلاص</b> عدد آياتها 4، وتتحدث عن أن الله واحد.",[
+ {q:"كم آية في سورة الفاتحة؟",options:["4","7","10"],correct:1},
+ {q:"كم آية في سورة الإخلاص؟",options:["4","5","6"],correct:0}]),
+L("p1_islam_5","islam","الشهادتان","نشهد لله ولرسوله","الشهادتان: نشهد أن لا إله إلا الله، وأن محمدًا رسول الله. وهما أول أركان الإسلام.",[
+ {q:"ما أول أركان الإسلام؟",options:["الصلاة","الشهادتان","الحج"],correct:1},
+ {q:"محمد ﷺ هو ... الله.",options:["رسول","ملك","جار"],correct:0}]),
+L("p1_islam_6","islam","الصدق والأمانة","نكون صادقين أمناء","<b>الصدق</b>: أقول الحق ولا أكذب.<br><b>الأمانة</b>: أحفظ ما يعطيني الناس وأعيده لهم.",[
+ {q:"وجدت قلمًا ليس لي في الفصل. ماذا أفعل؟",options:["آخذه","أعطيه لصاحبه أو للمعلم","أرميه"],correct:1},
+ {q:"سألتني أمي: هل أكلت الحلوى؟ وقد أكلتها. أقول:",options:["نعم أكلتها","لا","لا أجيب"],correct:0}]),
+L("p1_islam_7","islam","بر الوالدين","أحب أمي وأبي وأطيعهما","نحب والدينا، ونطيعهما بالمعروف، ونقول لهما كلامًا طيبًا، ونساعدهما في البيت.",[
+ {q:"أي تصرف هو بر بالوالدين؟",options:["مساعدة أمي في البيت","الصراخ في وجهها","تجاهل أبي"],correct:0},
+ {q:"عندما يناديني أبي أقول:",options:["نعم يا أبي","لا أريد","أسكت"],correct:0}]),
+L("p1_islam_8","islam","الوضوء","نتطهر للصلاة","نبدأ بـ«بسم الله» ثم نغسل: اليدين، ثم المضمضة والاستنشاق، ثم الوجه، ثم اليدين إلى المرفقين، ثم نمسح الرأس، ثم نغسل الرجلين إلى الكعبين.",[
+ {q:"ماذا نقول عند بدء الوضوء؟",options:["بسم الله","الله أكبر","سبحان الله"],correct:0},
+ {q:"لماذا نتوضأ؟",options:["لنصلي","لنلعب","لننام"],correct:0}]),
+L("p1_islam_9","islam","الصلوات الخمس","في اليوم والليلة","الصلوات الخمس: <b>الفجر، الظهر، العصر، المغرب، العشاء</b>.",[
+ {q:"كم صلاة نصلي في اليوم؟",options:["3","5","7"],correct:1},
+ {q:"أي صلاة هي أولى صلوات اليوم؟",options:["العشاء","الفجر","العصر"],correct:1},
+ {q:"أي مما يلي من الصلوات الخمس؟",options:["المغرب","الضحى والعصر معًا","الكوثر"],correct:0}])
+];
+
+/* ===== السنة الأولى: العلمية ===== */
+const sci1=[
+L("p1_sci_1","sci","الحواس الخمس","نتعرف على العالم بحواسنا","حواسنا: <b>البصر، السمع، الشم، الذوق، اللمس</b>.",[
+ {q:"بأي حاسة نسمع الأصوات؟",options:["العين","الأذن","الأنف"],correct:1},
+ {q:"كم عدد الحواس؟",options:["3","4","5"],correct:2}]),
+L("p1_sci_2","sci","النظافة وحماية الجسم","أحافظ على صحتي","نغسل أيدينا قبل الأكل وبعده، ونفرش أسناننا كل يوم، ونستحم، ونلبس ملابس نظيفة.",[
+ {q:"متى نغسل أيدينا؟",options:["قبل الأكل","بعد اللعب بالتراب","كلاهما"],correct:2},
+ {q:"ماذا نفعل لحماية أسناننا؟",options:["نفرشها","نتركها","نأكل الحلوى فقط"],correct:0}]),
+L("p1_sci_3","sci","الحركة والتنقل","كيف نتحرك","نتحرك بالمشي والجري والقفز والزحف. وننتقل بالسيارة والحافلة والقطار والدراجة والطائرة.",[
+ {q:"أي وسيلة تطير في السماء؟",options:["الحافلة","الطائرة","الدراجة"],correct:1},
+ {q:"أي مما يلي حركة؟",options:["الجري","الجلوس","النوم"],correct:0}]),
+L("p1_sci_4","sci","التنفس ونبض القلب","أشعر بجسمي","نتنفس بالأنف: هواء يدخل (شهيق) وهواء يخرج (زفير). ونضع أيدينا على صدرنا فنشعر بـ<b>نبض القلب</b>.",[
+ {q:"بأي عضو نتنفس؟",options:["الأنف","اليد","الرجل"],correct:0},
+ {q:"أين نشعر بنبض القلب؟",options:["في الصدر","في الشعر","في الظفر"],correct:0}]),
+L("p1_sci_5","sci","النمو ومصادر الغذاء","نكبر ونأكل","الجسم ينمو بالطعام والنوم. غذاؤنا من النبات (الخضر والفواكه) ومن الحيوان (الحليب والبيض واللحم).",[
+ {q:"أي غذاء مصدره حيواني؟",options:["الحليب","التفاح","الجزر"],correct:0},
+ {q:"أي غذاء مصدره نباتي؟",options:["البيض","الجزر","اللحم"],correct:1}]),
+L("p1_sci_6","sci","النبتة وأجزاؤها","جذر وساق وأوراق","للنبتة <b>جذر</b> يمتص الماء من التربة، و<b>ساق</b> تحملها، و<b>أوراق</b>، وقد تحمل <b>زهرة</b>.",[
+ {q:"أي جزء يمتص الماء من التربة؟",options:["الجذر","الورقة","الزهرة"],correct:0},
+ {q:"أي جزء يحمل النبتة؟",options:["الساق","الجذر فقط","التراب"],correct:0}]),
+L("p1_sci_7","sci","حاجات النبتة","لتنمو النبتة","تحتاج النبتة إلى <b>الماء</b> و<b>الضوء</b> و<b>الهواء</b> و<b>التربة</b>.",[
+ {q:"ماذا تحتاج النبتة لتنمو؟",options:["الماء والضوء","الحلوى","الزيت"],correct:0},
+ {q:"نبتة وُضعت في مكان مظلم ولم تُسقَ. ماذا يحدث لها؟",options:["تذبل","تكبر بسرعة","لا يحدث شيء"],correct:0}]),
+L("p1_sci_8","sci","الحيوانات الأليفة والمتوحشة","أين تعيش","الأليفة تعيش قرب الإنسان مثل <b>القط والدجاجة والخروف</b>. والمتوحشة تعيش في البرية مثل <b>الأسد والذئب</b>.",[
+ {q:"أي حيوان أليف؟",options:["القط","الأسد","الذئب"],correct:0},
+ {q:"أي حيوان متوحش؟",options:["الدجاجة","الأسد","الخروف"],correct:1}]),
+L("p1_sci_9","sci","الصلب والسائل","أجسام حولنا","<b>الأجسام الصلبة</b> لها شكل ثابت كالحجر والكتاب. <b>السوائل</b> تأخذ شكل الإناء كالماء والحليب.<br>الثلج صلب، وعندما يسخن <b>يتحول إلى ماء</b>.",[
+ {q:"أي جسم سائل؟",options:["الحجر","الماء","الكتاب"],correct:1},
+ {q:"ماذا يحدث للثلج عندما يسخن؟",options:["يتحول إلى ماء","يبقى كما هو","يصير حجرًا"],correct:0}]),
+L("p1_sci_10","sci","الكهرباء والسلامة","نستعمل الكهرباء بحذر","الكهرباء تضيء المصباح وتشغّل الأجهزة، لكنها <b>خطرة</b>. لا نلمس المقابس بأيدٍ مبللة، ولا ندخل فيها أشياء، ونستأذن الكبار.",[
+ {q:"هل ألمس المقبس بيد مبللة؟",options:["نعم","لا","أحيانًا"],correct:1},
+ {q:"إذا رأيت سلكًا مكشوفًا، ماذا أفعل؟",options:["أبتعد وأخبر الكبار","ألمسه","أسحبه"],correct:0}])
+];
+
+/* ===== السنة الأولى: المدنية ===== */
+const civic1=[
+L("p1_civic_1","civic","التحية وردّها","نحيّي بأدب","نقول لمن نلقاه: <b>السلام عليكم</b> أو <b>صباح الخير</b>. ونردّ التحية بأحسن منها أو بمثلها.",[
+ {q:"قال لك زميلك: «السلام عليكم». ماذا تفعل؟",options:["أردّ التحية","أسكت","أدير ظهري"],correct:0},
+ {q:"ماذا نقول عند دخول القسم صباحًا؟",options:["صباح الخير","لا شيء","أصرخ"],correct:0}]),
+L("p1_civic_2","civic","بطاقتي المدرسية","من أنا","في بطاقتي المدرسية: <b>اسمي، لقبي، تاريخ ميلادي، قسمي، اسم مدرستي</b>.",[
+ {q:"ما الذي يُكتب في البطاقة المدرسية؟",options:["اسمي ولقبي","نوع طعامي","لون حقيبتي"],correct:0},
+ {q:"أين أجد اسم مدرستي؟",options:["في بطاقتي المدرسية","في الحقيبة فقط","لا أجده"],correct:0}]),
+L("p1_civic_3","civic","آداب التلميذ ونظافته","تلميذ مؤدب ونظيف","أرفع يدي قبل الكلام، وأستمع للمعلم، وأحافظ على نظافة يديّ وملابسي وكتبي وأقلامي.",[
+ {q:"أريد أن أتكلم في القسم. ماذا أفعل؟",options:["أرفع يدي","أصرخ","أقوم من مكاني"],correct:0},
+ {q:"أي تصرف من آداب التلميذ؟",options:["الاستماع للمعلم","الضحك أثناء الشرح","تمزيق الكتب"],correct:0}]),
+L("p1_civic_4","civic","احترام الكبير","نحترم الكبار","نقول للكبير كلامًا طيبًا، ونفسح له الطريق والمكان، ونساعده إن احتاج.",[
+ {q:"رأيت جدّة تحمل كيسًا ثقيلًا. ماذا أفعل؟",options:["أساعدها","أتجاهلها","أضحك"],correct:0},
+ {q:"أي عبارة نقولها للكبير؟",options:["من فضلك","اسكت","ابتعد"],correct:0}]),
+L("p1_civic_5","civic","العطف على الصغار","نرحم الصغار","نعامل الأصغر منا بلطف، ونلعب معه، ولا نضربه ولا نأخذ لعبته.",[
+ {q:"طفل صغير سقط في الساحة. ماذا أفعل؟",options:["أساعده على النهوض","أضحك عليه","أتركه"],correct:0},
+ {q:"أخي الصغير يريد اللعب معي. أنا:",options:["ألعب معه بلطف","أضربه","أطرده"],correct:0}]),
+L("p1_civic_6","civic","العلم الوطني","علم الجزائر","ألوان العلم الجزائري: <b>الأخضر والأبيض</b>، وفي وسطه <b>هلال ونجمة حمراء</b>.",[
+ {q:"ما لونا العلم الجزائري الأساسيان؟",options:["الأخضر والأبيض","الأزرق والأصفر","الأسود والأبيض"],correct:0},
+ {q:"ماذا في وسط العلم؟",options:["هلال ونجمة","شجرة","سيارة"],correct:0},
+ {q:"كيف أتعامل مع العلم؟",options:["أحترمه","أمزّقه","أرميه"],correct:0}]),
+L("p1_civic_7","civic","وطني الجزائر","نحب وطننا","وطني هو <b>الجزائر</b>، وعاصمتها <b>مدينة الجزائر</b>. ومن الأعياد الوطنية: <b>1 نوفمبر</b> (ذكرى اندلاع الثورة) و<b>5 جويلية</b> (عيد الاستقلال).",[
+ {q:"ما اسم وطننا؟",options:["الجزائر","مصر","فرنسا"],correct:0},
+ {q:"ما هي عاصمة الجزائر؟",options:["وهران","الجزائر","قسنطينة"],correct:1},
+ {q:"عيد الاستقلال في:",options:["5 جويلية","1 جانفي","1 ماي"],correct:0}]),
+L("p1_civic_8","civic","العملة الوطنية","الدينار الجزائري","عملتنا الوطنية هي <b>الدينار الجزائري</b>. نستعمله لنشتري حاجاتنا، ونحافظ على نقودنا ولا نضيّعها.",[
+ {q:"ما اسم عملتنا؟",options:["الدينار الجزائري","الدولار","الأورو"],correct:0},
+ {q:"بماذا نشتري الخبز في الجزائر؟",options:["بالدينار","بالورق","بالحجارة"],correct:0}]),
+L("p1_civic_9","civic","إشارات المرور","الأحمر والأخضر","<b>الأحمر</b>: قف. <b>البرتقالي</b>: استعد. <b>الأخضر</b>: سِر.<br>نعبر الطريق من <b>ممر الراجلين</b> مع الكبار.",[
+ {q:"الضوء الأحمر للراجلين يعني:",options:["أقف","أجري","أقفز"],correct:0},
+ {q:"من أين أعبر الطريق؟",options:["من ممر الراجلين","من أي مكان","من بين السيارات"],correct:0},
+ {q:"هل أعبر الطريق وحدي بجانب السيارات؟",options:["لا، مع الكبار","نعم","أجري بسرعة"],correct:0}]),
+L("p1_civic_10","civic","محيط المدرسة","نحافظ على مدرستنا","نرمي الأوساخ في سلة المهملات، ولا نكتب على الجدران، ونحافظ على الطاولات والنباتات والمرافق.",[
+ {q:"أين نرمي أوراقنا المستعملة؟",options:["في سلة المهملات","في الساحة","تحت الطاولة"],correct:0},
+ {q:"أي تصرف يحافظ على المدرسة؟",options:["عدم الكتابة على الجدران","كسر المقاعد","قطع النباتات"],correct:0}])
+];
+
+/* ===== السنة الأولى: لغات (تمهيدي اختياري) ===== */
+const en1=[
+L("p1_en_1","en","تمهيدي: Hello","نقول مرحبًا","<b>Hello</b> = مرحبًا<br><b>Goodbye</b> = مع السلامة<br><b>Thank you</b> = شكرًا",[
+ {q:"ماذا تعني Hello؟",options:["مرحبًا","مع السلامة","شكرًا"],correct:0},
+ {q:"ماذا تعني Thank you؟",options:["مرحبًا","شكرًا","مع السلامة"],correct:1}]),
+L("p1_en_2","en","تمهيدي: Animals","حيوانات","<b>cat</b> = قطة<br><b>dog</b> = كلب<br><b>bird</b> = طائر",[
+ {q:"ماذا تعني dog؟",options:["قطة","كلب","طائر"],correct:1},
+ {q:"ماذا تعني cat؟",options:["قطة","كلب","طائر"],correct:0}]),
+L("p1_en_3","en","تمهيدي: Colors","ألوان","<b>red</b> = أحمر<br><b>blue</b> = أزرق<br><b>green</b> = أخضر",[
+ {q:"ماذا تعني red؟",options:["أخضر","أزرق","أحمر"],correct:2},
+ {q:"ماذا تعني blue؟",options:["أزرق","أحمر","أخضر"],correct:0}])
+];
+const fr1=[
+L("p1_fr_1","fr","تمهيدي: Bonjour","نقول مرحبًا","<b>Bonjour</b> = صباح الخير / مرحبًا<br><b>Au revoir</b> = مع السلامة<br><b>Merci</b> = شكرًا",[
+ {q:"ماذا تعني Merci؟",options:["شكرًا","مع السلامة","مرحبًا"],correct:0},
+ {q:"ماذا تعني Bonjour؟",options:["شكرًا","مرحبًا","مع السلامة"],correct:1}]),
+L("p1_fr_2","fr","تمهيدي: Les animaux","حيوانات","<b>chat</b> = قط<br><b>chien</b> = كلب<br><b>oiseau</b> = طائر",[
+ {q:"ماذا تعني chien؟",options:["قط","كلب","طائر"],correct:1},
+ {q:"ماذا تعني chat؟",options:["قط","كلب","طائر"],correct:0}]),
+L("p1_fr_3","fr","تمهيدي: Les couleurs","ألوان","<b>rouge</b> = أحمر<br><b>bleu</b> = أزرق<br><b>vert</b> = أخضر",[
+ {q:"ماذا تعني rouge؟",options:["أحمر","أزرق","أخضر"],correct:0},
+ {q:"ماذا تعني vert؟",options:["أحمر","أخضر","أزرق"],correct:1}])
+];
+
+/* ===== البيانات الكاملة ===== */
+const appData={
+ primary:{name:"الطور الابتدائي",grades:{
+  1:{title:"السنة الأولى ابتدائي",desc:"أساسيات القراءة والكتابة والعدّ.",subjects:["ar","math","islam","sci","civic","en","fr"],
+     lessons:[...ar1,...math1,...islam1,...sci1,...civic1,...en1,...fr1]},
+  2:{title:"السنة الثانية ابتدائي",desc:"الجمع والطرح وقراءة الجمل.",subjects:["ar","math"],lessons:[
+    L("p2_math_1","math","الجمع","جمع الأعداد","مثال: <b>14 + 12 = 26</b>",[
+      {q:"15 + 13 = ؟",options:["28","27","29"],correct:0}]),
+    L("p2_math_2","math","الطرح","طرح الأعداد","مثال: <b>20 − 5 = 15</b>",[
+      {q:"18 − 6 = ؟",options:["11","12","13"],correct:1}])
+  ]},
+  3:{title:"السنة الثالثة ابتدائي",desc:"الضرب وبداية الإنجليزية.",subjects:["math","en"],lessons:[
+    L("p3_math_1","math","جدول الضرب (2 و3)","ضرب 2 و3","مثال: <b>3 × 2 = 6</b>",[
+      {q:"3 × 3 = ؟",options:["6","9","12"],correct:1},
+      {q:"2 × 4 = ؟",options:["6","8","10"],correct:1}]),
+    L("p3_en_1","en","Colors","الألوان بالإنجليزية","red = أحمر، blue = أزرق، green = أخضر",[
+      {q:"ما معنى green؟",options:["أحمر","أزرق","أخضر"],correct:2}])
+  ]},
+  4:{title:"السنة الرابعة ابتدائي",desc:"الكسور وبداية الفرنسية.",subjects:["math","en","fr"],lessons:[
+    L("p4_math_1","math","الكسور","النصف والربع","<b>1/2</b> نصف، <b>1/4</b> ربع.",[
+      {q:"ماذا يمثل 1/2؟",options:["الربع","النصف","الثلث"],correct:1}]),
+    L("p4_fr_1","fr","Les couleurs","الألوان بالفرنسية","rouge = أحمر، bleu = أزرق، vert = أخضر",[
+      {q:"ما معنى bleu؟",options:["أزرق","أحمر","أخضر"],correct:0}])
+  ]},
+  5:{title:"السنة الخامسة ابتدائي",desc:"التحضير لشهادة نهاية الطور الابتدائي.",subjects:[],lessons:[]}
+ }},
+ middle:{name:"الطور المتوسط",grades:{
+  1:{title:"الأولى متوسط",desc:"الرياضيات والعلوم.",subjects:["math"],lessons:[
+    L("m1_math_1","math","الأعداد الطبيعية","المقارنة","قارن بين <b>105</b> و <b>150</b>.",[
+      {q:"أيهما أكبر؟",options:["105","150","متساويان"],correct:1}])]},
+  2:{title:"الثانية متوسط",desc:"المعادلات.",subjects:[],lessons:[]},
+  3:{title:"الثالثة متوسط",desc:"العلوم.",subjects:[],lessons:[]},
+  4:{title:"الرابعة متوسط",desc:"التحضير لشهادة التعليم المتوسط.",subjects:[],lessons:[]}
+ }},
+ secondary:{name:"الطور الثانوي",grades:{
+  1:{title:"الأولى ثانوي",desc:"قريبًا.",subjects:[],lessons:[]},
+  2:{title:"الثانية ثانوي",desc:"قريبًا.",subjects:[],lessons:[]},
+  3:{title:"الثالثة ثانوي",desc:"التحضير للبكالوريا. قريبًا.",subjects:[],lessons:[]}
+ }}
+};
+
+/* ===== الصوت ===== */
+const LANGS={ar:'ar-SA',en:'en-US',fr:'fr-FR'};
+const WORDS={"أمي":"w01","ماء":"w02","أبي":"w03","باب":"w04","رسم":"w05","مدرسة":"w06","ليل":"w07","جمل":"w08","دار":"w09","ولد":"w10","تمر":"w11","بيت":"w12","نور":"w13","لبن":"w14","هلال":"w15","وجه":"w16","يد":"w17","سمك":"w18","شمس":"w19","عين":"w20","سمع":"w21","كتاب":"w22","فيل":"w23","صيف":"w24","قمر":"w25","ورق":"w26","حليب":"w27","تفاح":"w28","تاج":"w29","خبز":"w30","أخ":"w31","عش":"w32","صقر":"w33","قفص":"w34","زهرة":"w35","طفل":"w36","قط":"w37","ضفدع":"w38","بيض":"w39","ذهب":"w40","أستاذ":"w41","ثوب":"w42","ثعلب":"w43","غيم":"w44","فراغ":"w45","ظل":"w46","نظارة":"w47","أرنب":"w48","تفاحة":"w49"};
+const strip=s=>s.replace(/[\u064B-\u0652\u0670]/g,'').trim();
+let curAudio=null;
+function stopAudio(){if(curAudio){curAudio.pause();curAudio=null}if('speechSynthesis' in window)speechSynthesis.cancel()}
+function speak(text,lang){
+ if(!('speechSynthesis' in window)){$('quizFeedback').textContent='الجهاز لا يدعم النطق';return}
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(text);u.lang=lang;u.rate=.8;speechSynthesis.speak(u)}
+function playFile(id,fallback){
+ stopAudio();let done=false;const f=()=>{if(!done){done=true;fallback()}};
+ const a=new Audio('audio/'+id+'.mp3');curAudio=a;
+ a.addEventListener('error',f);a.play().catch(f)}
+function latinWords(el){return (el.textContent.match(/[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ' ]*/g)||[]).map(s=>s.trim()).filter(Boolean)}
+function listen(){
+ if(!lesson)return;const lang=LANGS[lesson.subject]||'ar-SA',el=$('modalContent');
+ if(lesson.subject==='en'||lesson.subject==='fr'){
+  const w=latinWords(el);if(w.length)speak(w.join('. '),lang);return}
+ playFile(lesson.id,()=>speak(el.textContent.replace(/[-=]/g,' '),lang))}
+function setupAudio(l){
+ const lang=LANGS[l.subject]||'ar-SA',foreign=(l.subject==='en'||l.subject==='fr');
+ $('listenBtn').style.display=['ar','en','fr'].includes(l.subject)?'block':'none';
+ $('modalContent').querySelectorAll('b').forEach(b=>{
+  if(foreign){
+   if(/[A-Za-zÀ-ÿ]/.test(b.textContent)){b.classList.add('say');b.onclick=()=>speak(b.textContent,lang)}
+  }else if(l.subject==='ar'){
+   const k=WORDS[strip(b.textContent)];
+   if(k){b.classList.add('say');b.onclick=()=>playFile('words/'+k,()=>speak(b.textContent,'ar-SA'))}
+  }})}
+
+/* ===== الحالة ===== */
+let stage='primary',grade=1,subject='all',lesson=null,qi=0,query='';
+let progress=JSON.parse(localStorage.getItem('duroosi')||'{}');
+const $=id=>document.getElementById(id);
+const save=()=>localStorage.setItem('duroosi',JSON.stringify(progress));
+const G=()=>appData[stage].grades[grade];
+const gradeLabel=(s,g)=>g+' '+(s==='primary'?'ابتدائي':s==='middle'?'متوسط':'ثانوي');
+function chip(text,active,fn,cls=''){const b=document.createElement('button');b.className='chip '+cls+(active?' active':'');b.textContent=text;b.onclick=fn;return b}
+function renderStages(){const c=$('stageTabs');c.innerHTML='';Object.keys(appData).forEach(s=>c.appendChild(chip(appData[s].name,s===stage,()=>{stage=s;grade=1;subject='all';renderAll()})))}
+function renderGrades(){const c=$('gradeTabs');c.innerHTML='';Object.keys(appData[stage].grades).forEach(g=>c.appendChild(chip(gradeLabel(stage,g),+g===grade,()=>{grade=+g;subject='all';renderAll()},'dark')))}
+function renderSubjects(){const c=$('subjectTabs');c.innerHTML='';const g=G();if(!g.subjects.length)return;c.appendChild(chip('الكل',subject==='all',()=>{subject='all';renderSubjects();renderLessons()}));g.subjects.forEach(k=>c.appendChild(chip(SUBJECTS[k].icon+' '+SUBJECTS[k].name,subject===k,()=>{subject=k;renderSubjects();renderLessons()})))}
+function renderHero(){const g=G();$('heroBadge').textContent=appData[stage].name;$('heroTitle').textContent=g.title;$('heroDesc').textContent=g.desc;const t=g.lessons.length,d=g.lessons.filter(l=>progress[l.id]).length,p=t?Math.round(d/t*100):0;$('progressText').textContent=`(${d}/${t}) ${p}%`;$('progressFill').style.width=p+'%';
+ const all=Object.values(appData).flatMap(s=>Object.values(s.grades)).flatMap(x=>x.lessons);const done=all.filter(l=>progress[l.id]).length;$('checkPill').textContent=`${done}/${all.length} ✅`;$('starPill').textContent=`${done} ⭐`}
+function renderLessons(){const box=$('lessonsGrid');box.innerHTML='';const q=query.trim();
+ const list=G().lessons.filter(l=>(subject==='all'||l.subject===subject)&&(!q||l.title.includes(q)||l.desc.includes(q)));
+ if(!list.length){box.innerHTML='<p class="empty">لا توجد دروس بعد</p>';return}
+ list.forEach(l=>{const s=SUBJECTS[l.subject];const d=document.createElement('div');d.className='lesson-card';
+  d.innerHTML=`<div class="lesson-info"><span class="tag">${s.icon} ${s.name}</span><h4>${l.title}</h4><p>${l.desc}</p></div><div class="lesson-status">${progress[l.id]?'✓':'▶'}</div>`;
+  d.onclick=()=>openLesson(l);box.appendChild(d)})}
+function renderAll(){renderStages();renderGrades();renderSubjects();renderHero();renderLessons()}
+/* ===== الدرس والاختبار ===== */
+function openLesson(l){stopAudio();lesson=l;qi=0;$('modalTitle').textContent=l.title;$('modalContent').innerHTML=l.content;$('completeBtn').style.display='none';showQuestion();setupAudio(l);$('modalOverlay').classList.add('open')}
+function showQuestion(){const q=lesson.quiz[qi];$('qCount').textContent=`السؤال ${qi+1} من ${lesson.quiz.length}`;$('quizQuestion').textContent=q.q;$('quizFeedback').textContent='';
+ const o=$('quizOptions');o.innerHTML='';q.options.forEach((t,i)=>{const b=document.createElement('button');b.className='option-btn';b.textContent=t;b.onclick=()=>check(b,i);o.appendChild(b)})}
+function check(b,i){const q=lesson.quiz[qi],btns=[...document.querySelectorAll('.option-btn')];btns.forEach(x=>x.disabled=true);const f=$('quizFeedback');
+ if(i===q.correct){b.classList.add('correct');f.style.color='#159d6c';
+  if(qi+1<lesson.quiz.length){f.textContent='🎉 صحيح!';setTimeout(()=>{qi++;showQuestion()},900)}
+  else{f.textContent='🎉 أحسنت! أنهيت الأسئلة';$('completeBtn').style.display='block'}}
+ else{b.classList.add('wrong');f.style.color='#c0392b';f.textContent='❌ حاول مرة أخرى';setTimeout(()=>{btns.forEach(x=>{x.disabled=false;x.classList.remove('wrong')});f.textContent=''},1000)}}
+function finishLesson(){if(lesson){progress[lesson.id]=true;save();renderHero();renderLessons()}closeModal()}
+function closeModal(){stopAudio();$('modalOverlay').classList.remove('open')}
+$('searchBox').addEventListener('input',e=>{query=e.target.value;renderLessons()});
+renderAll();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script>
+<script>
+/* ===== طبقة الأطفال: حركة وأصوات وتشجيع ===== */
+(()=>{
+const EMO=Object.fromEntries("أمي:👩 ماء:💧 أبي:👨 باب:🚪 رسم:🎨 مدرسة:🏫 ليل:🌃 جمل:🐪 دار:🏠 ولد:👦 تمر:🌴 بيت:🏡 نور:💡 لبن:🥛 هلال:🌙 وجه:🙂 يد:✋ سمك:🐟 شمس:☀️ عين:👁️ سمع:👂 كتاب:📖 فيل:🐘 صيف:🏖️ قمر:🌕 ورق:📄 حليب:🥛 تفاح:🍎 تاج:👑 خبز:🍞 أخ:🧒 عش:🐦 صقر:🦅 زهرة:🌸 طفل:👶 قط:🐱 ضفدع:🐸 بيض:🥚 ذهب:🥇 أستاذ:👨‍🏫 ثوب:👕 ثعلب:🦊 غيم:☁️ نظارة:👓 أرنب:🐰 تفاحة:🍎".split(' ').map(s=>s.split(':')));
+const PR=['🎉 أحسنت!','⭐ ممتاز!','👏 رائع!','🌟 برافو!','💪 مبدع!'],TRY=['💪 حاول مرة أخرى','🌟 قريب جدًا!','🤔 فكّر من جديد'];
+const rnd=a=>a[Math.random()*a.length|0];
+let snd=localStorage.getItem('dsnd')!=='0',ac;
+function tone(f,t,d,ty,v){if(!snd)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+t;o.type=ty||'sine';o.frequency.value=f;g.gain.setValueAtTime(v||.15,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g);g.connect(ac.destination);o.start(n);o.stop(n+d)}catch(e){}}
+const sfx={ok:()=>{tone(660,0,.15);tone(880,.12,.25)},no:()=>tone(200,0,.3,'triangle',.2),win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.13,.3))};
+/* الشخصية */
+const mas=document.createElement('div');mas.id='mascot';mas.innerHTML='🦉<div id="bubble"></div>';document.body.appendChild(mas);
+let bt;function say(t){const b=document.getElementById('bubble');b.textContent=t;b.classList.remove('show');void b.offsetWidth;b.classList.add('show');clearTimeout(bt);bt=setTimeout(()=>b.classList.remove('show'),2600)}
+mas.onclick=()=>{sfx.ok();say(rnd(['أنا نوري 🦉 هيا نتعلم!','اختر درسًا لنبدأ 📘','اضغط على الصورة لتسمع الكلمة 🔊']))};
+/* خلفية متحركة */
+const dc=document.createElement('div');dc.id='deco';['☁️','⭐','🎈','🦋','🌈','✏️','🌟','🎨'].forEach((e,i)=>{const s=document.createElement('i');s.textContent=e;s.style.left=(i*13+4)+'%';s.style.animationDelay=(-i*2)+'s';s.style.animationDuration=(14+i*2)+'s';dc.appendChild(s)});document.body.prepend(dc);
+/* زر الصوت */
+const sb=document.createElement('div');sb.className='pill pill-star';sb.style.cursor='pointer';sb.textContent=snd?'🔊':'🔇';sb.onclick=()=>{snd=!snd;localStorage.setItem('dsnd',snd?'1':'0');sb.textContent=snd?'🔊':'🔇';sfx.ok()};
+document.querySelector('.header > div:last-child').appendChild(sb);
+/* قصاصات الاحتفال */
+const cv=document.createElement('canvas');cv.id='fx';document.body.appendChild(cv);
+function confetti(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const c=cv.getContext('2d'),cols=['#ff8a3d','#7c5cff','#ff5c8a','#ffc933','#2d9cff','#159d6c'];cv.width=innerWidth;cv.height=innerHeight;
+const P=Array.from({length:90},()=>({x:innerWidth/2,y:innerHeight/2,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,r:Math.random()*6+4,c:rnd(cols),a:Math.random()*6}));let n=0;
+(function f(){c.clearRect(0,0,cv.width,cv.height);P.forEach(p=>{p.vy+=.4;p.x+=p.vx;p.y+=p.vy;p.a+=.2;c.fillStyle=p.c;c.save();c.translate(p.x,p.y);c.rotate(p.a);c.fillRect(-p.r,-p.r/2,p.r*2,p.r);c.restore()});if(++n<90)requestAnimationFrame(f);else c.clearRect(0,0,cv.width,cv.height)})()}
+/* بطاقات الصور المتحركة داخل الدرس */
+function addPics(){const old=document.querySelector('.pics');if(old)old.remove();const seen=new Set(),box=document.createElement('div');box.className='pics';
+document.querySelectorAll('#modalContent b').forEach(b=>{const k=strip(b.textContent);if(EMO[k]&&!seen.has(k)){seen.add(k);const d=document.createElement('div');d.className='pic';d.style.setProperty('--d',seen.size*.3+'s');d.innerHTML='<span>'+EMO[k]+'</span><small>'+b.textContent+'</small>';
+d.onclick=()=>{d.classList.remove('hit');void d.offsetWidth;d.classList.add('hit');sfx.ok();if(WORDS[k])playFile('words/'+WORDS[k],()=>speak(b.textContent,'ar-SA'))};box.appendChild(d)}});
+if(box.children.length)document.getElementById('modalContent').before(box)}
+/* ربط الطبقة بدوال التطبيق */
+const _open=openLesson;openLesson=function(l){_open(l);addPics();say('هيا نتعلم! 🌟')};
+const _sq=showQuestion;showQuestion=function(){_sq();document.querySelectorAll('.option-btn').forEach(b=>{const e=EMO[strip(b.textContent)];if(e)b.textContent=e+' '+b.textContent})};
+const _ck=check;check=function(b,i){const ok=i===lesson.quiz[qi].correct,last=ok&&qi+1===lesson.quiz.length;_ck(b,i);const f=$('quizFeedback');
+if(ok){if(last){sfx.win();confetti();say('أحسنت يا بطل! 🏆')}else{const p=rnd(PR);sfx.ok();f.textContent=p;say(p)}}else{const t=rnd(TRY);sfx.no();f.textContent=t;say(t)}};
+const _fin=finishLesson;finishLesson=function(){if(lesson&&!progress[lesson.id])say('نجمة جديدة ⭐');_fin()};
+const _rl=renderLessons;renderLessons=function(){_rl();const n=[...document.querySelectorAll('.lesson-card')].find(c=>c.querySelector('.lesson-status').textContent.trim()==='▶');if(n)n.classList.add('next')};
+renderLessons();
+})();
+</script>
+</body>
+</html>
